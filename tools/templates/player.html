@@ -284,7 +284,7 @@
     var cached = readCache();
     cacheOn = !!cached;
     updateCacheBtn();
-    elHint.textContent = '';
+    elHint.textContent = '正在加载音频…';
 
     if (window.history && history.replaceState) {
       var q = '?path=' + encodeURIComponent(FILE.p) + (backParam ? '&back=' + encodeURIComponent(backParam) : '');
@@ -324,9 +324,15 @@
   elAudio.addEventListener('loadedmetadata', function () {
     elDur.textContent = fmt(elAudio.duration);
     elSeek.max = String(elAudio.duration || 0);
+    elHint.textContent = '';
     restoreState();
     updateFill();
   });
+
+  elAudio.addEventListener('waiting', function () { elHint.textContent = '缓冲中…'; });
+  elAudio.addEventListener('stalled', function () { elHint.textContent = '缓冲中…'; });
+  elAudio.addEventListener('canplay', function () { elHint.textContent = ''; });
+  elAudio.addEventListener('playing', function () { elHint.textContent = ''; });
 
   elAudio.addEventListener('timeupdate', function () {
     if (!dragging) {

@@ -8,7 +8,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const BASE = process.argv[2] || 'http://127.0.0.1:8899';
+const LIVE = process.argv.includes('--live');
+const ROOT = LIVE
+  ? 'https://pythonWsr-robot.github.io'
+  : (process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'http://127.0.0.1:8899');
+const REPOS_ROOT = LIVE ? ROOT : ROOT + '/repos';
 const EDGE = [
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -78,10 +82,21 @@ function check(name, ok, detail = '') {
 }
 
 const enc = (s) => s.split('/').map(encodeURIComponent).join('/');
+
+async function waitFor(fn, ok, timeout = 20000, step = 250) {
+  const t0 = Date.now();
+  let last;
+  while (Date.now() - t0 < timeout) {
+    last = await fn();
+    if (ok(last)) return last;
+    await sleep(step);
+  }
+  return last;
+}
 const FOLDER = '维克多英语  2026高中英语听力强化训练 高三分册 MP3/01-26高三强化 词汇表';
 const MP3 = FOLDER + '/01-26年高三强化（试题1）词汇表.mp3';
-const REPO1 = BASE + '/repos/English-Listening-File-1/index.html';
-const MAIN = BASE + '/English-Listening-File/';
+const REPO1 = REPOS_ROOT + '/English-Listening-File-1/index.html';
+const MAIN = ROOT + '/English-Listening-File/';
 
 (async () => {
   const t = await targets();
@@ -120,20 +135,28 @@ const MAIN = BASE + '/English-Listening-File/';
   const pdfPlayButtons = await cdp.evaluate("[...document.querySelectorAll('#view .row.file')].filter(r=>r.textContent.includes('.pdf')).map(r=>r.querySelectorAll('button').length)");
   check('pdf 只显示下载按钮', pdfPlayButtons.length > 0 && pdfPlayButtons.every((n) => n === 1), JSON.stringify(pdfPlayButtons));
 
-  const corsOk = await cdp.evaluate(`fetch('${BASE}/repos/English-Listening-File-1/${enc(MP3)}').then(r=>r.ok)`);
+  const corsOk = await cdp.evaluate(`fetch('${REPOS_ROOT}/English-Listening-File-1/${enc(MP3)}').then(r=>r.ok)`);
   check('跨域 fetch 音频（下载按钮前置条件）', corsOk === true);
 
   console.log('\n【播放页】');
-  await cdp.goto(REPO1 + '?path=' + encodeURIComponent(MP3) + '&back=' + encodeURIComponent(FOLDER), 2500);
-  const dur = await cdp.evaluate("document.getElementById('dur').textContent");
-  check('读取到总时长', dur !== '--:--' && dur !== '', dur);
+  const tLoad = Date.now();
+  await cdp.goto(REPO1 + '?path=' + encodeURIComponent(MP3) + '&back=' + encodeURIComponent(FOLDER), 800);
+  const dur = await waitFor(
+    () => cdp.evaluate("document.getElementById('dur').textContent"),
+    (t) => t && t !== '--:--' && t !== '0:00',
+    30000,
+  );
+  check('读取到总时长', dur && dur !== '--:--', `${dur}  (${((Date.now() - tLoad) / 1000).toFixed(1)}s)`);
   check('标题正确', (await cdp.evaluate("document.getElementById('title').textContent")) === '01-26年高三强化（试题1）词汇表');
   check('序号 1/60', (await cdp.evaluate("document.getElementById('tag').textContent")).includes('第 1 / 60 首'));
 
   await cdp.evaluate("document.getElementById('audio').currentTime = 20");
-  await sleep(700);
-  check('拖动/跳转后当前时间更新', (await cdp.evaluate("document.getElementById('cur').textContent")) === '0:20',
-    await cdp.evaluate("document.getElementById('cur').textContent"));
+  const cur = await waitFor(
+    () => cdp.evaluate("document.getElementById('cur').textContent"),
+    (t) => t === '0:20',
+    8000,
+  );
+  check('拖动/跳转后当前时间更新', cur === '0:20', cur);
 
   await cdp.evaluate("document.getElementById('rate').value='1.5'; document.getElementById('rate').dispatchEvent(new Event('change'))");
   check('倍速设为 1.5', await cdp.evaluate("document.getElementById('audio').playbackRate") === 1.5);
@@ -151,11 +174,17 @@ const MAIN = BASE + '/English-Listening-File/';
   check('上一首回到第 1 条', (await cdp.evaluate("document.getElementById('tag').textContent")).includes('第 1 / 60 首'));
 
   await cdp.evaluate("document.getElementById('cache').click()");
-  const cached = await cdp.evaluate("Object.keys(localStorage).some(k=>k.startsWith('elf.pos.'))");
+  const cached = await waitFor(
+    () => cdp.evaluate("Object.keys(localStorage).some(k=>k.startsWith('elf.pos.'))"),
+    (v) => v === true,
+    5000,
+  );
   check('缓存写入 localStorage', cached === true);
   check('缓存按钮显示已缓存', (await cdp.evaluate("document.getElementById('cache').textContent")).includes('已缓存'));
   await cdp.evaluate("document.getElementById('cache').click()");
-  check('再次点击清除缓存', await cdp.evaluate("Object.keys(localStorage).some(k=>k.startsWith('elf.pos.'))") === false);
+  check('再次点击清除缓存', await waitFor(
+    () => cdp.evaluate("Object.keys(localStorage).some(k=>k.startsWith('elf.pos.'))"),
+    (v) => v === false, 4000) === false);
 
   check('下载链接指向 mp3', (await cdp.evaluate("document.getElementById('dl').getAttribute('href')")).endsWith('.mp3'));
 
