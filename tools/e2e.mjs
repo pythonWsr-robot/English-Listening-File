@@ -113,7 +113,21 @@ const MAIN = ROOT + '/English-Listening-File/';
 
   await cdp.goto(MAIN + '#' + enc(FOLDER), 900);
   check('进入子文件夹显示 60 个文件', await cdp.evaluate("document.querySelectorAll('#view .row.file').length") === 60);
-  check('mp3 行同时有播放+下载', await cdp.evaluate("document.querySelectorAll('#view .row.file')[0].querySelectorAll('button').length") === 2);
+  // 页面已从 <button> 改为 <a download>（第 1 批），故按 <a> 的 download / href 断言
+  check('mp3 行同时有播放+下载', await cdp.evaluate(`(() => {
+    const row = document.querySelectorAll('#view .row.file')[0];
+    const as = [...row.querySelectorAll('a')];
+    const dl = as.find(a => a.hasAttribute('download'));
+    const pl = as.find(a => (a.getAttribute('href') || '').includes('/index.html?path='));
+    if (!dl || !pl) return false;
+    const name = dl.getAttribute('download') || '';
+    const d = new URL(dl.href), p = new URL(pl.href);
+    return /\.mp3$/i.test(name)
+      && d.origin === p.origin
+      && d.pathname.endsWith('/' + encodeURIComponent(name))
+      && p.pathname.endsWith('/index.html')
+      && (p.searchParams.get('path') || '').endsWith(name);
+  })()`));
   check('面包屑含根目录', (await cdp.evaluate("document.getElementById('crumbs').textContent")).includes('根目录'));
 
   const ascFirst = await cdp.evaluate("document.querySelector('#view .row.file .nm span').textContent");
@@ -132,8 +146,14 @@ const MAIN = ROOT + '/English-Listening-File/';
 
   const PDF_FOLDER = '维克多英语  2026高中英语听力强化训练 高三分册 电子版配套资源';
   await cdp.goto(MAIN + '#' + enc(PDF_FOLDER), 900);
-  const pdfPlayButtons = await cdp.evaluate("[...document.querySelectorAll('#view .row.file')].filter(r=>r.textContent.includes('.pdf')).map(r=>r.querySelectorAll('button').length)");
-  check('pdf 只显示下载按钮', pdfPlayButtons.length > 0 && pdfPlayButtons.every((n) => n === 1), JSON.stringify(pdfPlayButtons));
+  // 同上：按 <a download> 断言，pdf 行不应出现播放入口
+  const pdfRows = await cdp.evaluate(`[...document.querySelectorAll('#view .row.file')]
+    .filter(r => r.textContent.includes('.pdf'))
+    .map(r => ({
+      dl: !!r.querySelector('a[download]'),
+      pl: [...r.querySelectorAll('a')].some(a => (a.getAttribute('href') || '').includes('/index.html?path='))
+    }))`);
+  check('pdf 只有下载、无播放', pdfRows.length > 0 && pdfRows.every((r) => r.dl && !r.pl), JSON.stringify(pdfRows));
 
   const corsOk = await cdp.evaluate(`fetch('${REPOS_ROOT}/English-Listening-File-1/${enc(MP3)}').then(r=>r.ok)`);
   check('跨域 fetch 音频（下载按钮前置条件）', corsOk === true);
