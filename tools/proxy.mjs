@@ -8,9 +8,28 @@ import http from 'node:http';
 import net from 'node:net';
 
 const PORT = Number(process.argv[2] || 8898);
+// 本机对 github.com 的 DNS 被污染，直连 IP 段可用性会随时间变化，按可用性排序并轮询
 const MAP = {
-  'github.com': ['20.205.243.166', '20.27.177.113', '140.82.114.4', '140.82.112.4'],
+  'github.com': [
+    '140.82.112.4',
+    '140.82.113.4',
+    '140.82.114.4',
+    '140.82.116.4',
+    '20.200.245.247',
+    '20.233.83.145',
+    '140.82.121.4',
+    '20.205.243.166',
+  ],
 };
+const rr = new Map();
+
+function pickIps(host) {
+  const ips = MAP[host];
+  if (!ips) return null;
+  const k = (rr.get(host) || 0) % ips.length;
+  rr.set(host, k + 1);
+  return [...ips.slice(k), ...ips.slice(0, k)];
+}
 
 function connectWithFallback() { /* unused placeholder */ }
 
@@ -31,7 +50,7 @@ http.createServer((req, res) => {
   const [host, portStr] = req.url.split(':');
   const port = Number(portStr) || 443;
 
-  const ips = MAP[host];
+  const ips = pickIps(host);
   if (!ips) {
     const up = net.connect(port, host, () => {
       client.write('HTTP/1.1 200 Connection Established\r\n\r\n');
