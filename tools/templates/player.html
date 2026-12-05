@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>播放 · 英语听力资源库</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --panel:#ffffff; --text:#191c21; --muted:#68707c; --line:#e6e8ec;
+    --accent:#2563eb; --accent-soft:#eef4ff; --hover:#f2f4f7; --track:#e2e6ec;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1116; --panel:#171a21; --text:#e6e8eb; --muted:#98a1ad; --line:#272c35;
+      --accent:#6ea8fe; --accent-soft:#17233a; --hover:#1c2129; --track:#2b313b;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Roboto,Arial,sans-serif;
+    display:flex; flex-direction:column; align-items:center;
+    padding:0 16px 40px;
+  }
+  button,select,input{font:inherit; color:inherit}
+  header{
+    width:100%; max-width:720px; padding:16px 2px 8px; display:flex; align-items:center; gap:10px;
+  }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 14px;
+    border-radius:10px; border:1px solid var(--line); background:var(--panel); cursor:pointer;
+    text-decoration:none; color:var(--text); transition:background .15s,border-color .15s;
+    white-space:nowrap;
+  }
+  .btn:hover{background:var(--hover)}
+  .btn:disabled{opacity:.45; cursor:default}
+  .brand{font-weight:600; letter-spacing:.2px; margin-left:auto; font-size:14px; color:var(--muted)}
+  .brand small{display:block; font-size:11px; font-weight:400}
+
+  .card{
+    width:100%; max-width:720px; background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--radius); padding:22px 22px 18px; margin-top:6px;
+  }
+  .tag{
+    display:inline-block; font-size:11.5px; color:var(--accent); background:var(--accent-soft);
+    border-radius:999px; padding:2px 10px; margin-bottom:10px;
+  }
+  h1{font-size:20px; line-height:1.4; margin:0 0 6px; word-break:break-word}
+  .sub{margin:0 0 18px; color:var(--muted); font-size:13px; word-break:break-all}
+
+  .seekwrap{position:relative; margin-top:4px}
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; width:100%; height:26px; background:transparent;
+    cursor:pointer; margin:0; display:block;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:6px; border-radius:99px;
+    background:linear-gradient(to right, var(--accent) var(--p,0%), var(--track) var(--p,0%));
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:var(--accent);
+    margin-top:-5px; border:2px solid var(--panel); box-shadow:0 0 0 1px var(--accent);
+  }
+  input[type=range]::-moz-range-track{height:6px; border-radius:99px; background:var(--track)}
+  input[type=range]::-moz-range-progress{height:6px; border-radius:99px; background:var(--accent)}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid var(--panel);border-radius:50%;background:var(--accent)}
+
+  .times{display:flex; justify-content:space-between; color:var(--muted); font-size:12.5px; font-variant-numeric:tabular-nums; margin-top:2px}
+
+  .controls{display:flex; align-items:center; justify-content:center; gap:14px; margin:20px 0 16px}
+  .play{
+    width:58px; height:58px; border-radius:50%; border:none; background:var(--accent); color:#fff;
+    font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .play:active{transform:scale(.96)}
+  .nav{min-width:96px}
+
+  .row2{display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center; margin-top:6px}
+  .field{display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--muted)}
+  select{
+    padding:7px 10px; border-radius:10px; border:1px solid var(--line); background:var(--panel);
+    color:var(--text); cursor:pointer;
+  }
+  input[type=number]{
+    width:76px; padding:7px 10px; border-radius:10px; border:1px solid var(--line);
+    background:var(--panel); color:var(--text);
+  }
+  .hint{text-align:center; color:var(--muted); font-size:12.5px; min-height:18px; margin-top:12px}
+  .toast{
+    position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(12px);
+    background:#111827; color:#fff; padding:9px 16px; border-radius:10px; font-size:13px;
+    opacity:0; pointer-events:none; transition:.25s; z-index:70; max-width:86vw; text-align:center;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  @media (max-width:560px){
+    .card{padding:18px 16px 14px}
+    h1{font-size:18px}
+    .nav{min-width:0; padding:8px 10px; font-size:12.5px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <button class="btn" id="back" type="button">← 返回列表</button>
+  <div class="brand">英语听力资源库<small>__REPO_LABEL__</small></div>
+</header>
+
+<main class="card">
+  <span class="tag" id="tag">__REPO_LABEL__</span>
+  <h1 id="title">加载中…</h1>
+  <p class="sub" id="sub"></p>
+
+  <div class="seekwrap">
+    <input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="播放进度" />
+  </div>
+  <div class="times"><span id="cur">00:00</span><span id="dur">--:--</span></div>
+
+  <div class="controls">
+    <button class="btn nav" id="prev" type="button">⏮ 上一首</button>
+    <button class="play" id="play" type="button" aria-label="播放">▶</button>
+    <button class="btn nav" id="next" type="button">下一首 ⏭</button>
+  </div>
+
+  <div class="row2">
+    <label class="field">倍速
+      <select id="rate">
+        <option value="0.5">0.5×</option>
+        <option value="0.75">0.75×</option>
+        <option value="1" selected>1.0×</option>
+        <option value="1.25">1.25×</option>
+        <option value="1.5">1.5×</option>
+        <option value="1.75">1.75×</option>
+        <option value="2">2.0×</option>
+        <option value="custom">自定义…</option>
+      </select>
+    </label>
+    <input type="number" id="customRate" min="0.25" max="4" step="0.05" value="1" hidden />
+
+    <button class="btn" id="cache" type="button">缓存进度</button>
+    <a class="btn" id="dl" href="#" download>⤓ 下载</a>
+  </div>
+
+  <div class="hint" id="hint"></div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+(function () {
+  'use strict';
+
+  var MAIN = '__MAIN_SITE__';
+  var PLAYABLE = ['mp3','wav','m4a','aac','ogg','oga','flac','opus','wma','m4b'];
+
+  var params = new URLSearchParams(location.search);
+  var pathParam = params.get('path') || '';
+  var backParam = params.get('back') || '';
+
+  var elAudio = document.getElementById('audio');
+  var elSeek = document.getElementById('seek');
+  var elCur = document.getElementById('cur');
+  var elDur = document.getElementById('dur');
+  var elPlay = document.getElementById('play');
+  var elPrev = document.getElementById('prev');
+  var elNext = document.getElementById('next');
+  var elRate = document.getElementById('rate');
+  var elCustom = document.getElementById('customRate');
+  var elCache = document.getElementById('cache');
+  var elDl = document.getElementById('dl');
+  var elTitle = document.getElementById('title');
+  var elSub = document.getElementById('sub');
+  var elTag = document.getElementById('tag');
+  var elHint = document.getElementById('hint');
+  var elToast = document.getElementById('toast');
+
+  var collator = (function () {
+    try { return new Intl.Collator('zh-Hans-CN', { numeric: true, sensitivity: 'base' }); }
+    catch (e) { return { compare: function (a, b) { return a < b ? -1 : a > b ? 1 : 0; } }; }
+  })();
+
+  function baseName(p) { var i = p.lastIndexOf('/'); return i < 0 ? p : p.slice(i + 1); }
+  function dirName(p) { var i = p.lastIndexOf('/'); return i < 0 ? '' : p.slice(0, i); }
+  function extOf(p) { var b = baseName(p); var i = b.lastIndexOf('.'); return i < 0 ? '' : b.slice(i + 1).toLowerCase(); }
+  function encPath(p) { return p.split('/').map(encodeURIComponent).join('/'); }
+  function hashFor(p) { return '#' + p.split('/').filter(Boolean).map(encodeURIComponent).join('/'); }
+  function stripExt(name) { return name.replace(/\.[^.]+$/, ''); }
+
+  function fmt(t) {
+    if (!isFinite(t) || t < 0) t = 0;
+    t = Math.floor(t);
+    var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+    var mm = (h ? String(m).padStart(2, '0') : String(m));
+    var ss = String(s).padStart(2, '0');
+    return h ? h + ':' + mm + ':' + ss : mm + ':' + ss;
+  }
+
+  function toast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { elToast.classList.remove('show'); }, 2400);
+  }
+
+  function goMain() {
+    location.replace(MAIN + (backParam ? hashFor(backParam) : ''));
+  }
+
+  if (!pathParam) { goMain(); return; }
+
+  var MANIFEST = null, FILE = null, SIBLINGS = [], IDX = 0;
+  var cacheOn = false, dragging = false, lastSave = 0;
+
+  function cacheKey() { return 'elf.pos.' + FILE.r + '.' + FILE.p; }
+
+  function readCache() {
+    try { return JSON.parse(localStorage.getItem(cacheKey()) || 'null'); } catch (e) { return null; }
+  }
+  function writeCache() {
+    if (!cacheOn || !FILE) return;
+    if (!(elAudio.duration > 0)) return;
+    try {
+      localStorage.setItem(cacheKey(), JSON.stringify({
+        t: elAudio.currentTime || 0,
+        d: elAudio.duration || 0,
+        rate: elAudio.playbackRate || 1,
+        at: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function clearCache() {
+    try { localStorage.removeItem(cacheKey()); } catch (e) {}
+  }
+
+  function updateCacheBtn() {
+    if (cacheOn) {
+      elCache.textContent = '✓ 已缓存';
+      elCache.style.borderColor = 'var(--accent)';
+      elCache.style.color = 'var(--accent)';
+    } else {
+      elCache.textContent = '缓存进度';
+      elCache.style.borderColor = '';
+      elCache.style.color = '';
+    }
+  }
+
+  function applyRate(r) {
+    r = Math.min(4, Math.max(0.25, Number(r) || 1));
+    elAudio.playbackRate = r;
+    var s = String(r);
+    var has = Array.prototype.some.call(elRate.options, function (o) { return o.value !== 'custom' && Number(o.value) === r; });
+    elRate.value = has ? s : 'custom';
+    if (!has) { elCustom.hidden = false; elCustom.value = String(r); }
+    try { localStorage.setItem('elf.rate', String(r)); } catch (e) {}
+    updateFill();
+  }
+
+  function updateFill() {
+    var p = elAudio.duration ? (elAudio.currentTime / elAudio.duration) * 100 : 0;
+    elSeek.style.setProperty('--p', p.toFixed(2) + '%');
+  }
+
+  function load(idx, autoplay) {
+    writeCache();
+    IDX = idx;
+    FILE = SIBLINGS[idx];
+    var wasPlaying = autoplay != null ? autoplay : !elAudio.paused;
+
+    elAudio.src = encPath(FILE.p);
+    elTitle.textContent = stripExt(baseName(FILE.p));
+    elSub.textContent = dirName(FILE.p) || '（根目录）';
+    elTag.textContent = '__REPO_LABEL__ · 第 ' + (idx + 1) + ' / ' + SIBLINGS.length + ' 首';
+    elDl.href = encPath(FILE.p);
+    elDl.setAttribute('download', baseName(FILE.p));
+
+    elSeek.value = 0; elSeek.style.setProperty('--p', '0%');
+    elCur.textContent = '00:00'; elDur.textContent = '--:--';
+    elPrev.disabled = SIBLINGS.length < 2;
+    elNext.disabled = SIBLINGS.length < 2;
+
+    var cached = readCache();
+    cacheOn = !!cached;
+    updateCacheBtn();
+    elHint.textContent = '';
+
+    if (window.history && history.replaceState) {
+      var q = '?path=' + encodeURIComponent(FILE.p) + (backParam ? '&back=' + encodeURIComponent(backParam) : '');
+      history.replaceState(null, '', q);
+    }
+
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: stripExt(baseName(FILE.p)),
+          artist: dirName(FILE.p) || '英语听力资源库',
+          album: '英语听力资源库'
+        });
+      } catch (e) {}
+    }
+
+    elAudio.load();
+    if (wasPlaying) elAudio.play().catch(function () {});
+  }
+
+  function restoreState() {
+    var cached = readCache();
+    if (cached) {
+      cacheOn = true; updateCacheBtn();
+      if (cached.rate) { elRate.value = (function () {
+        var has = Array.prototype.some.call(elRate.options, function (o) { return o.value !== 'custom' && Number(o.value) === Number(cached.rate); });
+        return has ? String(Number(cached.rate)) : 'custom';
+      })(); applyRate(cached.rate); }
+      if (cached.t > 1 && cached.d && cached.t < cached.d - 3) {
+        try { elAudio.currentTime = cached.t; } catch (e) {}
+        elHint.textContent = '已从 ' + fmt(cached.t) + ' 继续播放';
+      }
+    }
+  }
+
+  /* ---------- 事件 ---------- */
+  elAudio.addEventListener('loadedmetadata', function () {
+    elDur.textContent = fmt(elAudio.duration);
+    elSeek.max = String(elAudio.duration || 0);
+    restoreState();
+    updateFill();
+  });
+
+  elAudio.addEventListener('timeupdate', function () {
+    if (!dragging) {
+      elSeek.value = String(elAudio.currentTime);
+      elSeek.style.setProperty('--p', (elAudio.duration ? (elAudio.currentTime / elAudio.duration) * 100 : 0).toFixed(2) + '%');
+      elCur.textContent = fmt(elAudio.currentTime);
+    }
+    var now = Date.now();
+    if (cacheOn && now - lastSave > 2000) { lastSave = now; writeCache(); }
+  });
+
+  elAudio.addEventListener('durationchange', function () {
+    elSeek.max = String(elAudio.duration || 0);
+    elDur.textContent = fmt(elAudio.duration);
+  });
+
+  elAudio.addEventListener('play', function () { elPlay.textContent = '⏸'; });
+  elAudio.addEventListener('pause', function () { elPlay.textContent = '▶'; writeCache(); });
+  elAudio.addEventListener('ended', function () { elPlay.textContent = '▶'; writeCache(); if (SIBLINGS.length > 1) step(1); });
+  elAudio.addEventListener('error', function () {
+    elHint.textContent = '音频加载失败：' + (elAudio.error ? elAudio.error.code : '未知错误');
+  });
+
+  elPlay.onclick = function () {
+    if (elAudio.paused) elAudio.play().catch(function () { elHint.textContent = '无法播放，请稍后重试'; });
+    else elAudio.pause();
+  };
+
+  function step(delta) {
+    if (SIBLINGS.length < 2) return;
+    var next = (IDX + delta + SIBLINGS.length) % SIBLINGS.length;
+    load(next, true);
+  }
+  elPrev.onclick = function () { step(-1); };
+  elNext.onclick = function () { step(1); };
+
+  elSeek.addEventListener('pointerdown', function () { dragging = true; });
+  elSeek.addEventListener('pointerup', function () { dragging = false; });
+  elSeek.addEventListener('input', function () {
+    var t = Number(elSeek.value);
+    if (isFinite(t)) {
+      elCur.textContent = fmt(t);
+      elSeek.style.setProperty('--p', (elAudio.duration ? (t / elAudio.duration) * 100 : 0).toFixed(2) + '%');
+    }
+  });
+  elSeek.addEventListener('change', function () {
+    var t = Number(elSeek.value);
+    if (isFinite(t)) { try { elAudio.currentTime = t; } catch (e) {} }
+    dragging = false;
+    writeCache();
+  });
+
+  elRate.onchange = function () {
+    if (elRate.value === 'custom') {
+      elCustom.hidden = false;
+      elCustom.value = String(elAudio.playbackRate || 1);
+      elCustom.focus();
+      elCustom.select();
+    } else {
+      elCustom.hidden = true;
+      applyRate(Number(elRate.value));
+      writeCache();
+    }
+  };
+  elCustom.onchange = function () {
+    applyRate(elCustom.value);
+    elCustom.value = String(elAudio.playbackRate);
+    writeCache();
+  };
+
+  elCache.onclick = function () {
+    if (cacheOn) {
+      clearCache(); cacheOn = false; updateCacheBtn();
+      elHint.textContent = '已清除本条缓存';
+    } else {
+      cacheOn = true; writeCache(); updateCacheBtn();
+      elHint.textContent = '已缓存播放进度（再次打开将自动续播）';
+    }
+  };
+
+  document.getElementById('back').onclick = goMain;
+
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (e.code === 'Space') { e.preventDefault(); elPlay.click(); }
+    else if (e.key === 'ArrowLeft') { elAudio.currentTime = Math.max(0, elAudio.currentTime - 5); }
+    else if (e.key === 'ArrowRight') { elAudio.currentTime = Math.min(elAudio.duration || 0, elAudio.currentTime + 5); }
+  });
+
+  window.addEventListener('pagehide', writeCache);
+  window.addEventListener('beforeunload', writeCache);
+
+  /* ---------- 初始化 ---------- */
+  (async function init() {
+    var savedRate = 1;
+    try { savedRate = Number(localStorage.getItem('elf.rate')) || 1; } catch (e) {}
+    elAudio.defaultPlaybackRate = savedRate;
+    elAudio.playbackRate = savedRate;
+    elRate.value = (function () {
+      var has = Array.prototype.some.call(elRate.options, function (o) { return o.value !== 'custom' && Number(o.value) === savedRate; });
+      return has ? String(savedRate) : 'custom';
+    })();
+    if (elRate.value === 'custom') { elCustom.hidden = false; elCustom.value = String(savedRate); }
+
+    var manifest;
+    try {
+      var res = await fetch('manifest.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      manifest = await res.json();
+    } catch (e) {
+      goMain(); return;
+    }
+    MANIFEST = manifest;
+
+    var target = null;
+    (manifest.files || []).some(function (f) { if (f.p === pathParam) { target = f; return true; } return false; });
+    if (!target) { goMain(); return; }
+    FILE = target;
+
+    var dir = dirName(target.p);
+    SIBLINGS = (manifest.files || []).filter(function (f) {
+      return dirName(f.p) === dir && PLAYABLE.indexOf(extOf(f.p)) >= 0;
+    }).sort(function (a, b) { return collator.compare(baseName(a.p), baseName(b.p)); });
+
+    var idx = SIBLINGS.findIndex(function (f) { return f.p === target.p; });
+    if (idx < 0) { SIBLINGS = [target]; idx = 0; }
+
+    document.title = stripExt(baseName(target.p)) + ' · 英语听力资源库';
+    load(idx, false);
+  })();
+})();
+</script>
+</body>
+</html>
