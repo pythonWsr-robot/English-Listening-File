@@ -20,6 +20,7 @@ const SOURCE = path.join(WORKSPACE, 'file');
 const MAIN = path.join(WORKSPACE, 'English-Listening-File');
 const REPOS = path.join(WORKSPACE, 'repos');
 const TPL = path.join(__dirname, 'templates');
+const STATIC = path.join(__dirname, 'static');
 
 const ORG = 'pythonWsr-robot';
 const MAIN_REPO = 'English-Listening-File';
@@ -132,12 +133,14 @@ function buildMain(files) {
   fs.writeFileSync(path.join(MAIN, 'manifest.json'), JSON.stringify(manifest));
 
   fs.copyFileSync(path.join(TPL, 'main.html'), path.join(MAIN, 'index.html'));
+  fs.copyFileSync(path.join(STATIC, '404.html'), path.join(MAIN, '404.html'));
+  fs.copyFileSync(path.join(STATIC, 'robots.txt'), path.join(MAIN, 'robots.txt'));
   fs.writeFileSync(path.join(MAIN, '.nojekyll'), '');
   fs.writeFileSync(
     path.join(MAIN, '.gitignore'),
     ['repos/', 'Thumbs.db', 'desktop.ini', '.DS_Store', ''].join('\n')
   );
-  console.log(`  ✓ index.html / manifest.json / .nojekyll / .gitignore（${files.length} 条 .url）`);
+  console.log(`  ✓ index.html / manifest.json / .nojekyll / .gitignore / 404.html / robots.txt（${files.length} 条 .url）`);
 }
 
 /* ---------------------------------------------------------------- 子站 */

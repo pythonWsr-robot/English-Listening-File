@@ -3,7 +3,22 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>英语听力资源库</title>
+<title>英语听力资源库 · 维克多英语 2026 高中英语听力强化训练</title>
+<meta name="description" content="维克多英语 2026 高中英语听力强化训练（高三分册）在线资源库：词汇表、标准版、快版、慢版、分段音频、考场环境音，支持在线播放与下载。" />
+<meta name="author" content="pythonWsr-robot" />
+<meta name="robots" content="index,follow" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f6f8" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1116" />
+<link rel="canonical" href="https://pythonWsr-robot.github.io/English-Listening-File/" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%232563eb'/%3E%3Cpath%20d='M18%2038v-4a14%2014%200%200%201%2028%200v4'%20fill='none'%20stroke='%23fff'%20stroke-width='5'%20stroke-linecap='round'/%3E%3Crect%20x='14'%20y='34'%20width='8'%20height='16'%20rx='4'%20fill='%23fff'/%3E%3Crect%20x='42'%20y='34'%20width='8'%20height='16'%20rx='4'%20fill='%23fff'/%3E%3C/svg%3E" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="英语听力资源库" />
+<meta property="og:title" content="英语听力资源库 · 维克多英语 2026 高中英语听力强化训练" />
+<meta property="og:description" content="维克多英语 2026 高中英语听力强化训练（高三分册）在线资源库，支持在线播放与下载。" />
+<meta property="og:url" content="https://pythonWsr-robot.github.io/English-Listening-File/" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="英语听力资源库" />
+<meta name="twitter:description" content="维克多英语 2026 高中英语听力强化训练（高三分册）在线资源库。" />
 <style>
   :root{
     --bg:#f5f6f8; --panel:#ffffff; --text:#191c21; --muted:#68707c; --line:#e6e8ec;
@@ -21,15 +36,17 @@
   body{
     margin:0; background:var(--bg); color:var(--text);
     font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Roboto,Arial,sans-serif;
-    padding-bottom:48px;
+    padding-bottom:calc(48px + env(safe-area-inset-bottom, 0px));
   }
   a{color:var(--accent); text-decoration:none}
   button{font:inherit; color:inherit}
 
   header{
     position:sticky; top:0; z-index:20; backdrop-filter:saturate(180%) blur(8px);
+    background:var(--panel);
     background:color-mix(in srgb, var(--panel) 88%, transparent);
     border-bottom:1px solid var(--line);
+    padding-top:env(safe-area-inset-top, 0px);
   }
   .bar{max-width:1040px; margin:0 auto; padding:12px 18px; display:flex; gap:14px; align-items:center; flex-wrap:wrap}
   .brand{font-weight:600; font-size:16px; letter-spacing:.2px; white-space:nowrap}
@@ -40,6 +57,7 @@
   .search input{
     width:260px; max-width:56vw; padding:8px 12px 8px 32px; border-radius:10px;
     border:1px solid var(--line); background:var(--panel); color:var(--text); outline:none;
+    font-size:16px;
   }
   .search input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
   .search .mag{position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:13px; pointer-events:none}
@@ -51,18 +69,23 @@
   .btn:hover{background:var(--hover)}
   .btn.primary{border-color:var(--accent); color:var(--accent); background:var(--accent-soft)}
   .btn:disabled{opacity:.5; cursor:default}
+  .btn[hidden]{display:none}
+  .btn:focus-visible, a:focus-visible, .row:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 
   .wrap{max-width:1040px; margin:0 auto; padding:14px 18px 0}
-  .crumbs{display:flex; flex-wrap:wrap; gap:4px; align-items:center; font-size:13.5px; color:var(--muted); padding:6px 2px 10px; word-break:break-all}
+  .pathbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:6px 2px 10px}
+  .crumbs{display:flex; flex-wrap:wrap; gap:4px; align-items:center; font-size:13.5px; color:var(--muted); padding:6px 2px 10px; word-break:break-all; min-width:0}
+  .pathbar .crumbs{padding:0}
   .crumbs a{color:var(--muted)}
   .crumbs a:hover{color:var(--accent); text-decoration:underline}
   .crumbs .sep{opacity:.5; margin:0 2px}
   .crumbs .cur{color:var(--text); font-weight:500}
 
   .list{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden}
+  .list:focus{outline:none}
   .row{
     display:flex; align-items:center; gap:12px; padding:10px 14px; min-height:52px;
-    border-top:1px solid var(--line); cursor:default;
+    border-top:1px solid var(--line); cursor:default; color:inherit; text-decoration:none;
   }
   .row:first-child{border-top:none}
   .row.dir{cursor:pointer}
@@ -75,13 +98,15 @@
   .acts{display:flex; gap:6px; flex:0 0 auto}
   .acts .btn{padding:5px 10px; font-size:12.5px}
   .empty{padding:36px 16px; text-align:center; color:var(--muted)}
+  .empty .btn{margin-top:12px}
   .status{max-width:1040px; margin:10px auto 0; padding:0 20px; color:var(--muted); font-size:12.5px; display:flex; gap:12px; flex-wrap:wrap}
   .toast{
-    position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(12px);
+    position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%) translateY(12px);
     background:#111827; color:#fff; padding:9px 16px; border-radius:10px; font-size:13px;
     opacity:0; pointer-events:none; transition:.25s; z-index:70; max-width:86vw; text-align:center;
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  mark{background:var(--accent-soft); color:inherit; border-radius:3px; padding:0 1px}
   @media (max-width:640px){
     .bar{padding:10px 12px; gap:8px}
     .search input{width:100%; max-width:none}
@@ -101,18 +126,22 @@
     <div class="brand">英语听力资源库<small>English Listening Library</small></div>
     <div class="spacer"></div>
     <div class="tools">
-      <div class="search"><span class="mag">⌕</span><input id="q" type="search" placeholder="搜索文件或文件夹…" autocomplete="off" /></div>
-      <button class="btn" id="sortBtn" title="切换排序">文件名 ↑</button>
+      <div class="search"><span class="mag" aria-hidden="true">⌕</span><input id="q" type="search" placeholder="搜索文件或文件夹…" autocomplete="off" aria-label="搜索文件或文件夹" /></div>
+      <button class="btn" id="sortBtn" type="button" title="切换文件名排序" aria-label="切换文件名排序">文件名 ↑</button>
     </div>
   </div>
 </header>
 
 <div class="wrap">
-  <nav class="crumbs" id="crumbs"></nav>
-  <div class="list" id="view"></div>
+  <div class="pathbar">
+    <button class="btn" id="up" type="button" aria-label="返回上级目录" hidden>↑ 返回上级</button>
+    <nav class="crumbs" id="crumbs" aria-label="目录路径"></nav>
+  </div>
+  <div class="list" id="view" tabindex="-1"></div>
 </div>
-<div class="status" id="status"></div>
-<div class="toast" id="toast"></div>
+<div class="status" id="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><div class="empty">需要启用 JavaScript 才能浏览文件列表。</div></noscript>
 
 <script>
 (function () {
@@ -122,7 +151,11 @@
   var ICON = { mp3:'🎵', wav:'🎵', m4a:'🎵', aac:'🎵', ogg:'🎵', flac:'🎵', opus:'🎵', wma:'🎵',
                pdf:'📕', pptx:'📊', ppt:'📊', doc:'📄', docx:'📄', xls:'📄', xlsx:'📄', zip:'🗜️', txt:'📄' };
 
-  var MANIFEST = null, TREE = null;
+  var CACHE_KEY = 'elf.manifest.v1';
+  var MAX_RESULTS = 200;
+  var Q_DEBOUNCE = 150;
+
+  var MANIFEST = null, TREE = null, lastPath = null;
   var state = { segs: [], sort: 'asc', q: '' };
 
   var elView = document.getElementById('view');
@@ -131,6 +164,7 @@
   var elQ = document.getElementById('q');
   var elSort = document.getElementById('sortBtn');
   var elToast = document.getElementById('toast');
+  var elUp = document.getElementById('up');
 
   var collator = (function () {
     try { return new Intl.Collator('zh-Hans-CN', { numeric: true, sensitivity: 'base' }); }
@@ -149,9 +183,25 @@
     if (n < 1073741824) return (n / 1048576).toFixed(n < 10485760 ? 2 : 1) + ' MB';
     return (n / 1073741824).toFixed(2) + ' GB';
   }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var mm = ('0' + (d.getMonth() + 1)).slice(-2), dd = ('0' + d.getDate()).slice(-2);
+    return d.getFullYear() + '-' + mm + '-' + dd;
+  }
 
   function encPath(p) { return p.split('/').map(encodeURIComponent).join('/'); }
-  function repoUrl(n) { return (MANIFEST.site.repos || {})[String(n)] || ''; }
+  function repoUrl(n) {
+    var repos = (MANIFEST && MANIFEST.site && MANIFEST.site.repos) || {};
+    return repos[String(n)] || '';
+  }
+  function fileUrl(f) { return repoUrl(f.r) + encPath(f.p); }
+  function playerUrl(f) {
+    var back = dirName(f.p) ? dirName(f.p).split('/') : [];
+    return repoUrl(f.r) + 'index.html?path=' + encodeURIComponent(f.p) +
+           '&back=' + encodeURIComponent(back.join('/'));
+  }
 
   function toast(msg) {
     elToast.textContent = msg;
@@ -203,41 +253,59 @@
   function hashFor(segs) {
     return '#' + segs.map(encodeURIComponent).join('/');
   }
-  function go(segs, replace) {
-    state.q = '';
-    elQ.value = '';
-    var h = hashFor(segs);
-    if (location.hash === h) { state.segs = segs; render(); return; }
-    state.segs = segs;
-    if (replace) location.replace(h); else location.hash = h;
-    render();
+  function readQuery() {
+    var p;
+    try { p = new URLSearchParams(location.search); } catch (e) { return { sort: 'asc', q: '' }; }
+    return { sort: p.get('sort') === 'desc' ? 'desc' : 'asc', q: (p.get('q') || '').trim() };
+  }
+  function syncUrl() {
+    try {
+      var p = new URLSearchParams(location.search);
+      if (state.sort === 'desc') p.set('sort', 'desc'); else p.delete('sort');
+      if (state.q) p.set('q', state.q); else p.delete('q');
+      var s = p.toString();
+      var url = location.pathname + (s ? '?' + s : '') + location.hash;
+      if (url !== location.pathname + location.search + location.hash) history.replaceState(null, '', url);
+    } catch (e) { /* file:// 等环境忽略 */ }
   }
 
-  /* ---------- 排序 ---------- */
-  function sortFiles(arr) {
-    var s = state.sort;
-    return arr.slice().sort(function (a, b) {
-      var c = collator.compare(baseName(a.p), baseName(b.p));
-      return s === 'asc' ? c : -c;
-    });
+  /* ---------- 状态恢复 ---------- */
+  function route() {
+    var q = readQuery();
+    state.sort = q.sort;
+    elSort.textContent = state.sort === 'asc' ? '文件名 ↑' : '文件名 ↓';
+    state.segs = parseHash();
+    if (state.segs.length && !resolve(state.segs)) {
+      state.segs = [];
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+    if (q.q) { state.q = q.q; elQ.value = q.q; }
   }
-  function sortDirs(arr) {
-    var s = state.sort;
-    return arr.slice().sort(function (a, b) {
-      var c = collator.compare(a.name, b.name);
-      return s === 'asc' ? c : -c;
-    });
+
+  function go(segs) {
+    state.q = '';
+    elQ.value = '';
+    state.segs = segs;
+    state.focusList = true;
+    var h = hashFor(segs);
+    if (location.hash === h) { render(); }
+    else { location.hash = h; }
   }
 
   /* ---------- 渲染 ---------- */
-  function renderCrumbs(segs) {
+  function updateUp(show) {
+    if (!elUp) return;
+    if (show) elUp.removeAttribute('hidden'); else elUp.setAttribute('hidden', 'hidden');
+  }
+
+  function updateCrumbs(segs) {
     var frag = document.createDocumentFragment();
     var home = document.createElement('a');
     home.href = hashFor([]); home.textContent = '根目录';
     home.onclick = function (e) { e.preventDefault(); go([]); };
     frag.appendChild(home);
     segs.forEach(function (s, i) {
-      var sep = document.createElement('span'); sep.className = 'sep'; sep.textContent = '/';
+      var sep = document.createElement('span'); sep.className = 'sep'; sep.setAttribute('aria-hidden', 'true'); sep.textContent = '/';
       frag.appendChild(sep);
       if (i === segs.length - 1) {
         var cur = document.createElement('span'); cur.className = 'cur'; cur.textContent = s;
@@ -253,33 +321,62 @@
     elCrumbs.appendChild(frag);
   }
 
+  function emptyEl(text) {
+    var d = document.createElement('div');
+    d.className = 'empty';
+    d.textContent = text;
+    return d;
+  }
+
+  function highlightInto(parent, text, needle) {
+    if (!needle) { parent.appendChild(document.createTextNode(text)); return; }
+    var lower = text.toLowerCase(), start = 0, idx;
+    while ((idx = lower.indexOf(needle, start)) >= 0) {
+      if (idx > start) parent.appendChild(document.createTextNode(text.slice(start, idx)));
+      var m = document.createElement('mark');
+      m.textContent = text.slice(idx, idx + needle.length);
+      parent.appendChild(m);
+      start = idx + needle.length;
+    }
+    if (start < text.length) parent.appendChild(document.createTextNode(text.slice(start)));
+  }
+
   function makeDirRow(dir) {
-    var row = document.createElement('div');
+    var row = document.createElement('a');
     row.className = 'row dir';
-    row.tabIndex = 0;
-    var ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = '📁';
-    var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = dir.name;
-    nm.title = dir.path;
-    var meta = document.createElement('span'); meta.className = 'meta';
-    meta.textContent = dir.count + ' 项 · ' + fmtSize(dir.bytes);
+    row.href = hashFor(dir.path.split('/'));
+    row.setAttribute('aria-label', '进入文件夹 ' + dir.name);
+    row.onclick = function (e) {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      go(dir.path.split('/'));
+    };
+    var ico = document.createElement('span'); ico.className = 'ico'; ico.setAttribute('aria-hidden', 'true'); ico.textContent = '📁';
+    var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = dir.name; nm.title = dir.path;
+    var meta = document.createElement('span'); meta.className = 'meta'; meta.textContent = dir.count + ' 项 · ' + fmtSize(dir.bytes);
     row.appendChild(ico); row.appendChild(nm); row.appendChild(meta);
-    var open = function () { go(state.segs.concat([dir.name])); };
-    row.onclick = open;
-    row.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
     return row;
   }
 
-  function makeFileRow(f, showPath) {
+  function makeFileRow(f, showPath, needle) {
     var row = document.createElement('div');
     row.className = 'row file';
 
-    var ico = document.createElement('span'); ico.className = 'ico';
+    var name = baseName(f.p);
+    var play = isPlayable(f.p);
+
+    var ico = document.createElement('span'); ico.className = 'ico'; ico.setAttribute('aria-hidden', 'true');
     ico.textContent = ICON[extOf(f.p)] || '📄';
 
-    var nm = document.createElement('span'); nm.className = 'nm';
+    var nm = document.createElement('a');
+    nm.className = 'nm';
+    nm.setAttribute('aria-label', (play ? '播放 ' : '下载 ') + name);
+    nm.title = f.p;
+    if (play) { nm.href = playerUrl(f); }
+    else { nm.href = fileUrl(f); nm.setAttribute('download', name); }
+
     var nmText = document.createElement('span');
-    nmText.textContent = baseName(f.p).replace(/\.[^.]*\.url$/i, '').replace(/\.url$/i, '');
-    nmText.title = f.p;
+    highlightInto(nmText, name, needle);
     nm.appendChild(nmText);
     if (showPath) {
       var sub = document.createElement('span'); sub.className = 'path-sub'; sub.textContent = dirName(f.p);
@@ -290,58 +387,107 @@
 
     var acts = document.createElement('span'); acts.className = 'acts';
 
-    if (isPlayable(f.p)) {
-      var pb = document.createElement('button');
-      pb.className = 'btn primary'; pb.type = 'button'; pb.textContent = '▶ 播放';
-      pb.onclick = function (e) {
-        e.stopPropagation();
-        var url = repoUrl(f.r) + 'index.html?path=' + encodeURIComponent(f.p) +
-                  '&back=' + encodeURIComponent(state.segs.join('/'));
-        location.href = url;
-      };
-      acts.appendChild(pb);
+    if (play) {
+      var pa = document.createElement('a');
+      pa.className = 'btn primary'; pa.textContent = '▶ 播放';
+      pa.href = playerUrl(f);
+      pa.setAttribute('aria-label', '播放 ' + name);
+      acts.appendChild(pa);
     }
 
-    var db = document.createElement('button');
-    db.className = 'btn'; db.type = 'button'; db.textContent = '⤓ 下载';
-    db.onclick = function (e) { e.stopPropagation(); doDownload(f, db); };
-    acts.appendChild(db);
+    var da = document.createElement('a');
+    da.className = 'btn'; da.textContent = '⤓ 下载';
+    da.href = fileUrl(f);
+    da.setAttribute('download', name);
+    da.setAttribute('aria-label', '下载 ' + name);
+    acts.appendChild(da);
 
-    row.appendChild(ico); row.appendChild(nm); row.appendChild(meta); row.appendChild(acts);
-
-    var openName = function () {
-      if (isPlayable(f.p)) {
-        location.href = repoUrl(f.r) + 'index.html?path=' + encodeURIComponent(f.p) +
-                        '&back=' + encodeURIComponent(state.segs.join('/'));
+    var cp = document.createElement('button');
+    cp.className = 'btn'; cp.type = 'button'; cp.textContent = '⧉';
+    cp.title = '复制文件链接';
+    cp.setAttribute('aria-label', '复制链接 ' + name);
+    cp.onclick = function (e) {
+      e.stopPropagation();
+      var url = fileUrl(f);
+      if (!url) { toast('该文件未配置子仓库地址'); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { toast('已复制链接'); }, function () { toast('复制失败，请长按文件行'); });
       } else {
-        doDownload(f, db);
+        toast('复制失败，请长按文件行');
       }
     };
-    nm.onclick = openName;
-    nm.style.cursor = 'pointer';
+    acts.appendChild(cp);
+
+    row.appendChild(ico); row.appendChild(nm); row.appendChild(meta); row.appendChild(acts);
     return row;
   }
 
-  async function doDownload(f, btn) {
-    var url = repoUrl(f.r) + encPath(f.p);
-    var old = btn.textContent;
-    btn.disabled = true; btn.textContent = '下载中…';
-    try {
-      var res = await fetch(url, { mode: 'cors' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      var blob = await res.blob();
-      var a = document.createElement('a');
-      var objUrl = URL.createObjectURL(blob);
-      a.href = objUrl;
-      a.download = baseName(f.p);
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(objUrl); }, 15000);
-      btn.textContent = '✓ 已下载';
-      setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 1500);
-    } catch (err) {
-      btn.disabled = false; btn.textContent = old;
-      window.open(url, '_blank', 'noopener');
-      toast('已在新标签页打开，请手动保存');
+  function sortFiles(arr) {
+    var s = state.sort;
+    return arr.slice().sort(function (a, b) {
+      var c = collator.compare(baseName(a.p), baseName(b.p));
+      return s === 'asc' ? c : -c;
+    });
+  }
+  function sortDirs(arr) {
+    var s = state.sort;
+    return arr.slice().sort(function (a, b) {
+      var c = collator.compare(a.name, b.name);
+      return s === 'asc' ? c : -c;
+    });
+  }
+
+  function renderStatus(node, dirCount, fileCount, extra) {
+    elStatus.innerHTML = '';
+    var parts = [];
+    parts.push('当前：' + (state.segs.length ? state.segs.join(' / ') : '根目录'));
+    parts.push('文件夹 ' + dirCount + ' · 文件 ' + fileCount + ' · 含子目录共 ' + node.count + ' 个文件 · ' + fmtSize(node.bytes));
+    parts.push('全库 ' + MANIFEST.files.length + ' 个文件');
+    var gen = fmtDate(MANIFEST.generated);
+    if (gen) parts.push('更新于 ' + gen);
+    parts.forEach(function (t) {
+      var s = document.createElement('span'); s.textContent = t; elStatus.appendChild(s);
+    });
+    if (extra) {
+      var n = document.createElement('span'); n.textContent = extra; elStatus.appendChild(n);
+    }
+  }
+
+  function setTitle(segs) {
+    if (segs && segs.length) document.title = segs[segs.length - 1] + ' · 英语听力资源库';
+    else document.title = '英语听力资源库 · 维克多英语 2026 高中英语听力强化训练';
+  }
+
+  function render() {
+    syncUrl();
+    if (state.q) { renderSearch(state.q); return; }
+
+    var node = resolve(state.segs);
+    if (!node) { state.segs = []; node = TREE; }
+
+    var pathKey = state.segs.join('/');
+    updateUp(state.segs.length > 0);
+    updateCrumbs(state.segs);
+
+    elView.innerHTML = '';
+    var dirs = sortDirs(Object.keys(node.dirs).map(function (k) { return node.dirs[k]; }));
+    var files = sortFiles(node.files);
+    var frag = document.createDocumentFragment();
+    dirs.forEach(function (d) { frag.appendChild(makeDirRow(d)); });
+    files.forEach(function (f) { frag.appendChild(makeFileRow(f, false, '')); });
+    if (!dirs.length && !files.length) frag.appendChild(emptyEl('此文件夹为空'));
+    elView.appendChild(frag);
+
+    renderStatus(node, dirs.length, files.length);
+    setTitle(state.segs);
+
+    if (pathKey !== lastPath) {
+      lastPath = pathKey;
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+    if (state.focusList) {
+      state.focusList = false;
+      try { elView.focus({ preventScroll: true }); } catch (e) {}
     }
   }
 
@@ -357,56 +503,109 @@
       });
     })(TREE);
 
-    elCrumbs.innerHTML = '<span class="cur">搜索结果</span>';
+    updateUp(false);
+    elCrumbs.innerHTML = '';
+    var cur = document.createElement('span'); cur.className = 'cur'; cur.textContent = '搜索结果';
+    elCrumbs.appendChild(cur);
+
+    var shown = hits.slice(0, MAX_RESULTS);
     elView.innerHTML = '';
-
-    sortDirs(dirHits).forEach(function (d) { elView.appendChild(makeDirRow(d)); });
-    sortFiles(hits).forEach(function (f) { elView.appendChild(makeFileRow(f, true)); });
-
-    if (!dirHits.length && !hits.length) {
-      elView.innerHTML = '<div class="empty">没有找到匹配 “' + q.replace(/[<>&]/g, '') + '” 的文件</div>';
-    }
-    elStatus.textContent = '搜索：“' + q + '” · 文件夹 ' + dirHits.length + ' · 文件 ' + hits.length + ' / 共 ' + MANIFEST.files.length;
-  }
-
-  function render() {
-    if (state.q) { renderSearch(state.q); return; }
-
-    var node = resolve(state.segs);
-    if (!node) { state.segs = []; node = TREE; }
-
-    renderCrumbs(state.segs);
-    elView.innerHTML = '';
-
-    var dirs = sortDirs(Object.keys(node.dirs).map(function (k) { return node.dirs[k]; }));
-    var files = sortFiles(node.files);
-
-    if (!dirs.length && !files.length) {
-      elView.innerHTML = '<div class="empty">此文件夹为空</div>';
-    }
-    dirs.forEach(function (d) { elView.appendChild(makeDirRow(d)); });
-    files.forEach(function (f) { elView.appendChild(makeFileRow(f, false)); });
+    var frag = document.createDocumentFragment();
+    sortDirs(dirHits).forEach(function (d) { frag.appendChild(makeDirRow(d)); });
+    sortFiles(shown).forEach(function (f) { frag.appendChild(makeFileRow(f, true, needle)); });
+    if (!dirHits.length && !hits.length) frag.appendChild(emptyEl('没有找到匹配 “' + q + '” 的文件'));
+    elView.appendChild(frag);
 
     elStatus.innerHTML = '';
-    var s1 = document.createElement('span');
-    s1.textContent = '当前：' + (state.segs.length ? state.segs.join(' / ') : '根目录');
-    var s2 = document.createElement('span');
-    s2.textContent = '文件夹 ' + dirs.length + ' · 文件 ' + files.length + ' · 含子目录共 ' + node.count + ' 个文件 · ' + fmtSize(node.bytes);
-    var s3 = document.createElement('span');
-    s3.textContent = '全库 ' + MANIFEST.files.length + ' 个文件';
-    elStatus.appendChild(s1); elStatus.appendChild(s2); elStatus.appendChild(s3);
+    var parts = [
+      '搜索：“' + q + '”',
+      '文件夹 ' + dirHits.length + ' · 文件 ' + hits.length + ' / 共 ' + MANIFEST.files.length
+    ];
+    if (hits.length > MAX_RESULTS) parts.push('仅显示前 ' + MAX_RESULTS + ' 个文件，请补充关键词');
+    parts.forEach(function (t) {
+      var s = document.createElement('span'); s.textContent = t; elStatus.appendChild(s);
+    });
+    setTitle(null);
+  }
+
+  /* ---------- 清单加载（先缓存渲染，再后台校验） ---------- */
+  function readCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !Array.isArray(o.files) || !o.files.length) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function writeCache(m) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  function applyManifest(m) {
+    MANIFEST = m;
+    TREE = buildTree(m.files || []);
+  }
+
+  function renderError(err) {
+    elView.innerHTML = '';
+    var d = emptyEl('加载 manifest.json 失败：' + (err && err.message ? err.message : '未知错误'));
+    var btn = document.createElement('button');
+    btn.className = 'btn'; btn.type = 'button'; btn.textContent = '重试';
+    btn.onclick = function () { elView.innerHTML = ''; init(); };
+    d.appendChild(document.createElement('br'));
+    d.appendChild(btn);
+    elView.appendChild(d);
+  }
+
+  function refresh(haveCache) {
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function () { try { ctrl && ctrl.abort(); } catch (e) {} }, 15000);
+    return fetch('manifest.json', ctrl ? { cache: 'no-cache', signal: ctrl.signal } : { cache: 'no-cache' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (m) {
+        if (!m || !Array.isArray(m.files)) throw new Error('manifest 格式不正确');
+        var changed = !MANIFEST || m.generated !== MANIFEST.generated;
+        applyManifest(m);
+        writeCache(m);
+        if (changed || !haveCache) {
+          route();
+          render();
+        }
+      })
+      .catch(function (e) {
+        if (!haveCache) renderError(e);
+      })
+      .then(function () { clearTimeout(timer); });
+  }
+
+  async function init() {
+    var cached = readCache();
+    if (cached) { applyManifest(cached); route(); render(); }
+    await refresh(!!cached);
   }
 
   /* ---------- 交互 ---------- */
+  var qTimer = null;
   elQ.addEventListener('input', function () {
-    state.q = elQ.value.trim();
-    if (state.q) renderSearch(state.q); else render();
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function () {
+      state.q = elQ.value.trim();
+      if (state.q) renderSearch(state.q); else render();
+    }, Q_DEBOUNCE);
   });
 
   elSort.addEventListener('click', function () {
     state.sort = state.sort === 'asc' ? 'desc' : 'asc';
     elSort.textContent = state.sort === 'asc' ? '文件名 ↑' : '文件名 ↓';
+    elSort.setAttribute('aria-label', '当前按文件名' + (state.sort === 'asc' ? '升序' : '降序') + '，点击切换');
     render();
+  });
+
+  elUp.addEventListener('click', function () {
+    if (state.segs.length) go(state.segs.slice(0, -1));
   });
 
   window.addEventListener('hashchange', function () {
@@ -416,20 +615,12 @@
     render();
   });
 
-  async function init() {
-    try {
-      var res = await fetch('manifest.json', { cache: 'no-cache' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      MANIFEST = await res.json();
-    } catch (e) {
-      elView.innerHTML = '<div class="empty">加载 manifest.json 失败：' + e.message + '</div>';
-      return;
-    }
-    TREE = buildTree(MANIFEST.files || []);
-    state.segs = parseHash();
-    if (!resolve(state.segs)) state.segs = [];
-    render();
-  }
+  document.addEventListener('keydown', function (e) {
+    var t = e.target, tag = (t && t.tagName ? t.tagName : '').toLowerCase();
+    var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable);
+    if (e.key === '/' && !typing) { e.preventDefault(); elQ.focus(); elQ.select(); }
+    else if (e.key === 'Escape' && typing && elQ.value) { elQ.value = ''; state.q = ''; render(); }
+  });
 
   init();
 })();
