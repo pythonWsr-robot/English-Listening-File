@@ -237,10 +237,11 @@ const MAIN = ROOT + '/English-Listening-File/';
 
   console.log('\n【重定向】');
   const isMain = "(location.href.toLowerCase().startsWith('https://pythonwsr-robot.github.io/english-listening-file/'))";
+  const redirected = () => waitFor(() => cdp.evaluate(isMain), (v) => v === true, 20000);
   await cdp.goto(REPO1, 1200);
-  check('无 path 参数 → 跳主站', await cdp.evaluate(isMain) === true, await cdp.evaluate('document.title'));
+  check('无 path 参数 → 跳主站', await redirected() === true, await cdp.evaluate('document.title'));
   await cdp.goto(REPO1 + '?path=%E4%B8%8D%E5%AD%98%E5%9C%A8.mp3', 1200);
-  check('无效 path → 跳主站', await cdp.evaluate(isMain) === true, await cdp.evaluate('document.title'));
+  check('无效 path → 跳主站', await redirected() === true, await cdp.evaluate('document.title'));
 
   const fail = results.filter((r) => !r.ok);
   console.log(`\n结果：${results.length - fail.length}/${results.length} 通过`);
