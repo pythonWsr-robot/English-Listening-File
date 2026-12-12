@@ -155,6 +155,20 @@ const MAIN = ROOT + '/English-Listening-File/';
     }))`);
   check('pdf 只有下载、无播放', pdfRows.length > 0 && pdfRows.every((r) => r.dl && !r.pl), JSON.stringify(pdfRows));
 
+  // PDF 预览弹层
+  await cdp.evaluate(`(() => {
+    const row = [...document.querySelectorAll('#view .row.file')].find(r => r.textContent.includes('.pdf'));
+    row.querySelector('.acts .btn.primary').click();
+  })()`);
+  await sleep(500);
+  check('pdf 预览弹层打开', await cdp.evaluate("!document.getElementById('pdfModal').hidden") === true);
+  const pdfSrc = await cdp.evaluate("document.getElementById('pdfFrame').getAttribute('src') || ''");
+  check('预览指向 pdf 文件', /\.pdf$/i.test(decodeURIComponent(pdfSrc)), decodeURIComponent(pdfSrc).slice(-36));
+  check('预览弹层锁定页面滚动', await cdp.evaluate("document.body.classList.contains('modal-open')") === true);
+  await cdp.evaluate("document.getElementById('pdfClose').click()");
+  check('预览可关闭', await cdp.evaluate("document.getElementById('pdfModal').hidden") === true);
+
+
   const corsOk = await cdp.evaluate(`fetch('${REPOS_ROOT}/English-Listening-File-1/${enc(MP3)}').then(r=>r.ok)`);
   check('跨域 fetch 音频（下载按钮前置条件）', corsOk === true);
 
@@ -192,6 +206,19 @@ const MAIN = ROOT + '/English-Listening-File/';
   await cdp.evaluate("document.getElementById('prev').click()");
   await sleep(600);
   check('上一首回到第 1 条', (await cdp.evaluate("document.getElementById('tag').textContent")).includes('第 1 / 60 首'));
+
+  // 当前文件夹列表
+  await cdp.evaluate("document.getElementById('listBtn').click()");
+  await sleep(300);
+  check('列表抽屉打开', await cdp.evaluate("!document.getElementById('drawer').hidden") === true);
+  check('列表条目数 = 60', await cdp.evaluate("document.querySelectorAll('#drawerList .drawer-item').length") === 60);
+  check('列表标记当前曲目', await cdp.evaluate("document.querySelector('#drawerList .drawer-item[aria-current=\"true\"]') !== null") === true);
+  await cdp.evaluate("document.querySelectorAll('#drawerList .drawer-item')[2].click()");
+  await sleep(800);
+  check('点击列表项切到第 3 首', (await cdp.evaluate("document.getElementById('tag').textContent")).includes('第 3 / 60 首'));
+  check('切换后抽屉关闭', await cdp.evaluate("document.getElementById('drawer').hidden") === true);
+  await cdp.evaluate("document.getElementById('prev').click(); document.getElementById('prev').click();");
+  await sleep(600);
 
   await cdp.evaluate("document.getElementById('cache').click()");
   const cached = await waitFor(

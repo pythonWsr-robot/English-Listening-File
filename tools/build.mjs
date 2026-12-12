@@ -99,6 +99,18 @@ function writeFileEnsured(abs, content) {
   fs.writeFileSync(abs, content);
 }
 
+/** 清单内容未变时保留旧时间戳，避免每次构建都产生无意义 diff */
+function writeManifest(file, manifest) {
+  try {
+    const prev = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (prev && prev.generated) {
+      const strip = (o) => JSON.stringify({ ...o, generated: '' });
+      if (strip(prev) === strip(manifest)) manifest.generated = prev.generated;
+    }
+  } catch { /* 首次构建或文件损坏，直接写新时间戳 */ }
+  fs.writeFileSync(file, JSON.stringify(manifest));
+}
+
 function hardlink(src, dst) {
   fs.mkdirSync(path.dirname(dst), { recursive: true });
   if (fs.existsSync(dst)) fs.unlinkSync(dst);
@@ -130,7 +142,7 @@ function buildMain(files) {
     },
     files: files.map((f) => ({ p: f.rel, r: f.repo, n: f.size, e: extOf(f.rel) })),
   };
-  fs.writeFileSync(path.join(MAIN, 'manifest.json'), JSON.stringify(manifest));
+  writeManifest(path.join(MAIN, 'manifest.json'), manifest);
 
   fs.copyFileSync(path.join(TPL, 'main.html'), path.join(MAIN, 'index.html'));
   fs.copyFileSync(path.join(STATIC, '404.html'), path.join(MAIN, '404.html'));
@@ -158,7 +170,7 @@ function buildRepos(files) {
     const list = byRepo.get(n) || [];
     const dir = path.join(REPOS, subRepoName(n));
     fs.mkdirSync(dir, { recursive: true });
-    rimraf(dir, ['.git']);       // 每次重建数据，保留 .git 历史
+    rimraf(dir, ['.git', 'manifest.json']);   // 保留 .git 历史与旧清单（用于比较时间戳）
 
     for (const f of list) hardlink(f.abs, path.join(dir, ...f.rel.split('/')));
 
@@ -170,7 +182,7 @@ function buildRepos(files) {
       },
       files: list.map((f) => ({ p: f.rel, r: f.repo, n: f.size, e: extOf(f.rel) })),
     };
-    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest));
+    writeManifest(path.join(dir, 'manifest.json'), manifest);
 
     const html = playerTpl
       .replaceAll('__MAIN_SITE__', MAIN_SITE)

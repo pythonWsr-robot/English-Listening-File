@@ -88,6 +88,37 @@
     background:var(--panel); color:var(--text);
   }
   .hint{text-align:center; color:var(--muted); font-size:12.5px; min-height:18px; margin-top:12px}
+
+  /* 文件列表抽屉 */
+  .drawer{position:fixed; inset:0; z-index:80}
+  .drawer[hidden]{display:none}
+  .drawer-backdrop{position:absolute; inset:0; background:rgba(10,12,16,.45)}
+  .drawer-panel{
+    position:absolute; top:0; right:0; bottom:0; width:min(420px,100%); background:var(--panel);
+    border-left:1px solid var(--line); display:flex; flex-direction:column;
+    box-shadow:-12px 0 40px rgba(0,0,0,.25); animation:slideIn .18s ease;
+  }
+  @keyframes slideIn{from{transform:translateX(28px); opacity:.5}to{transform:none; opacity:1}}
+  .drawer-head{display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line)}
+  .drawer-head strong{font-size:14px}
+  .drawer-count{color:var(--muted); font-size:12.5px; margin-left:auto}
+  .drawer-folder{padding:8px 14px; color:var(--muted); font-size:12px; border-bottom:1px solid var(--line); word-break:break-all}
+  .drawer-list{list-style:none; margin:0; padding:4px 0 24px; overflow:auto; flex:1 1 auto; -webkit-overflow-scrolling:touch}
+  .drawer-item{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 14px;
+    background:none; border:0; border-bottom:1px solid var(--line); cursor:pointer;
+    font-size:14px; color:inherit; text-decoration:none;
+  }
+  .drawer-item:hover{background:var(--hover)}
+  .drawer-item[aria-current="true"]{background:var(--accent-soft); color:var(--accent); font-weight:600}
+  .drawer-item .idx{width:2.6em; text-align:right; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; flex:0 0 auto}
+  .drawer-item[aria-current="true"] .idx{color:var(--accent)}
+  .drawer-item .nm2{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .drawer-item .badge{font-size:11px; color:var(--muted); flex:0 0 auto}
+  .drawer-item .playing{color:var(--accent); flex:0 0 auto}
+  @media (max-width:560px){
+    .drawer-panel{width:100%; border-left:0}
+  }
   .toast{
     position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(12px);
     background:#111827; color:#fff; padding:9px 16px; border-radius:10px; font-size:13px;
@@ -104,6 +135,7 @@
 <body>
 <header>
   <button class="btn" id="back" type="button">← 返回列表</button>
+  <button class="btn" id="listBtn" type="button" aria-expanded="false" aria-controls="drawer">☰ 列表</button>
   <div class="brand">英语听力资源库<small>__REPO_LABEL__</small></div>
 </header>
 
@@ -147,6 +179,19 @@
 
 <div class="toast" id="toast"></div>
 
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-backdrop" data-close="1"></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <strong id="drawerTitle">当前文件夹</strong>
+      <span class="drawer-count" id="drawerCount"></span>
+      <button class="btn" id="drawerClose" type="button" aria-label="关闭文件列表">✕</button>
+    </div>
+    <div class="drawer-folder" id="drawerFolder"></div>
+    <ol class="drawer-list" id="drawerList"></ol>
+  </aside>
+</div>
+
 <audio id="audio" preload="metadata"></audio>
 
 <script>
@@ -176,6 +221,12 @@
   var elTag = document.getElementById('tag');
   var elHint = document.getElementById('hint');
   var elToast = document.getElementById('toast');
+  var elListBtn = document.getElementById('listBtn');
+  var elDrawer = document.getElementById('drawer');
+  var elDrawerList = document.getElementById('drawerList');
+  var elDrawerCount = document.getElementById('drawerCount');
+  var elDrawerFolder = document.getElementById('drawerFolder');
+  var elDrawerClose = document.getElementById('drawerClose');
 
   var collator = (function () {
     try { return new Intl.Collator('zh-Hans-CN', { numeric: true, sensitivity: 'base' }); }
@@ -205,6 +256,89 @@
     toast._t = setTimeout(function () { elToast.classList.remove('show'); }, 2400);
   }
 
+  /* ---------- 当前文件夹列表 ---------- */
+  function openDrawer() {
+    if (!FOLDER_FILES.length) return;
+    renderDrawer();
+    elDrawer.hidden = false;
+    elListBtn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    try { elDrawerClose.focus(); } catch (e) {}
+  }
+  function closeDrawer(restoreFocus) {
+    if (elDrawer.hidden) return;
+    elDrawer.hidden = true;
+    elListBtn.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    if (restoreFocus !== false) { try { elListBtn.focus(); } catch (e) {} }
+  }
+
+  function playByPath(p) {
+    for (var j = 0; j < SIBLINGS.length; j++) {
+      if (SIBLINGS[j].p === p) { closeDrawer(false); load(j, true); return; }
+    }
+    closeDrawer(false);
+  }
+
+  function renderDrawer() {
+    if (!FILE) return;
+    elDrawerCount.textContent = FOLDER_FILES.length + ' 个文件';
+    elDrawerFolder.textContent = dirName(FILE.p) || '根目录';
+    elDrawerList.innerHTML = '';
+    var frag = document.createDocumentFragment();
+
+    FOLDER_FILES.forEach(function (f, i) {
+      var playable = PLAYABLE.indexOf(extOf(f.p)) >= 0;
+      var item;
+      if (playable) {
+        item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'drawer-item';
+        item.setAttribute('aria-label', '播放 ' + baseName(f.p));
+        item.onclick = function () { playByPath(f.p); };
+      } else {
+        item = document.createElement('a');
+        item.className = 'drawer-item';
+        item.href = encPath(f.p);
+        item.setAttribute('download', baseName(f.p));
+        item.setAttribute('aria-label', '下载 ' + baseName(f.p));
+        item.onclick = function () { setTimeout(function () { closeDrawer(false); }, 0); };
+      }
+      if (f.p === FILE.p) item.setAttribute('aria-current', 'true');
+
+      var idx = document.createElement('span'); idx.className = 'idx'; idx.textContent = String(i + 1);
+      var nm = document.createElement('span'); nm.className = 'nm2'; nm.textContent = stripExt(baseName(f.p));
+      nm.title = f.p;
+      item.appendChild(idx);
+      item.appendChild(nm);
+
+      if (!playable) {
+        var badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = (extOf(f.p) || '文件').toUpperCase();
+        item.appendChild(badge);
+      } else if (f.p === FILE.p) {
+        var on = document.createElement('span');
+        on.className = 'playing';
+        on.textContent = '▶';
+        on.setAttribute('aria-hidden', 'true');
+        item.appendChild(on);
+      }
+
+      var li = document.createElement('li');
+      li.appendChild(item);
+      frag.appendChild(li);
+    });
+
+    elDrawerList.appendChild(frag);
+  }
+
+  elListBtn.onclick = function () { if (elDrawer.hidden) openDrawer(); else closeDrawer(); };
+  elDrawerClose.onclick = function () { closeDrawer(); };
+  elDrawer.addEventListener('click', function (e) {
+    if (e.target.hasAttribute && e.target.hasAttribute('data-close')) closeDrawer();
+  });
+
   function goMain() {
     location.replace(MAIN + (backParam ? hashFor(backParam) : ''));
   }
@@ -212,6 +346,7 @@
   if (!pathParam) { goMain(); return; }
 
   var MANIFEST = null, FILE = null, SIBLINGS = [], IDX = 0;
+  var FOLDER_FILES = [];
   var cacheOn = false, dragging = false, lastSave = 0;
 
   function cacheKey() { return 'elf.pos.' + FILE.r + '.' + FILE.p; }
@@ -303,6 +438,7 @@
 
     elAudio.load();
     if (wasPlaying) elAudio.play().catch(function () {});
+    if (!elDrawer.hidden) renderDrawer();
   }
 
   function restoreState() {
@@ -416,6 +552,7 @@
   document.getElementById('back').onclick = goMain;
 
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !elDrawer.hidden) { e.preventDefault(); closeDrawer(); return; }
     var tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     if (e.code === 'Space') { e.preventDefault(); elPlay.click(); }
@@ -456,6 +593,10 @@
     var dir = dirName(target.p);
     SIBLINGS = (manifest.files || []).filter(function (f) {
       return dirName(f.p) === dir && PLAYABLE.indexOf(extOf(f.p)) >= 0;
+    }).sort(function (a, b) { return collator.compare(baseName(a.p), baseName(b.p)); });
+
+    FOLDER_FILES = (manifest.files || []).filter(function (f) {
+      return dirName(f.p) === dir;
     }).sort(function (a, b) { return collator.compare(baseName(a.p), baseName(b.p)); });
 
     var idx = SIBLINGS.findIndex(function (f) { return f.p === target.p; });
