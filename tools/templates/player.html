@@ -194,6 +194,7 @@
 
 <audio id="audio" preload="metadata"></audio>
 
+<script src="manifest.js"></script>
 <script>
 (function () {
   'use strict';
@@ -423,7 +424,7 @@
 
     if (window.history && history.replaceState) {
       var q = '?path=' + encodeURIComponent(FILE.p) + (backParam ? '&back=' + encodeURIComponent(backParam) : '');
-      history.replaceState(null, '', q);
+      try { history.replaceState(null, '', q); } catch (e) {}
     }
 
     if ('mediaSession' in navigator) {
@@ -575,13 +576,16 @@
     })();
     if (elRate.value === 'custom') { elCustom.hidden = false; elCustom.value = String(savedRate); }
 
-    var manifest;
-    try {
-      var res = await fetch('manifest.json', { cache: 'no-cache' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      manifest = await res.json();
-    } catch (e) {
-      goMain(); return;
+    var manifest = window.__MANIFEST__;
+    if (!manifest || !Array.isArray(manifest.files)) {
+      if (location.protocol === 'file:') { goMain(); return; }
+      try {
+        var res = await fetch('manifest.json', { cache: 'no-cache' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        manifest = await res.json();
+      } catch (e) {
+        goMain(); return;
+      }
     }
     MANIFEST = manifest;
 

@@ -109,6 +109,8 @@ function writeManifest(file, manifest) {
     }
   } catch { /* 首次构建或文件损坏，直接写新时间戳 */ }
   fs.writeFileSync(file, JSON.stringify(manifest));
+  // 同源脚本副本：直接双击 index.html（file://）时 fetch 会被拦，<script> 加载不受此限制
+  fs.writeFileSync(file.replace(/\.json$/, '.js'), `window.__MANIFEST__=${JSON.stringify(manifest)};\n`);
 }
 
 function hardlink(src, dst) {

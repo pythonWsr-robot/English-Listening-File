@@ -182,6 +182,7 @@
 </div>
 <noscript><div class="empty">需要启用 JavaScript 才能浏览文件列表。</div></noscript>
 
+<script src="manifest.js"></script>
 <script>
 (function () {
   'use strict';
@@ -669,6 +670,19 @@
   }
 
   function refresh(haveCache) {
+    // file:// 直接双击打开时 fetch 会被 CORS 拦掉，改用随页面加载的 manifest.js
+    if (location.protocol === 'file:') {
+      var local = window.__MANIFEST__;
+      if (local && Array.isArray(local.files) && local.files.length) {
+        applyManifest(local);
+        writeCache(local);
+        route();
+        render();
+        return Promise.resolve();
+      }
+      renderError(new Error('本地打开时缺少 manifest.js，请与 index.html 放在同一目录，或运行 node tools/serve.mjs 通过 http 访问'));
+      return Promise.resolve();
+    }
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = setTimeout(function () { try { ctrl && ctrl.abort(); } catch (e) {} }, 15000);
     return fetch('manifest.json', ctrl ? { cache: 'no-cache', signal: ctrl.signal } : { cache: 'no-cache' })
