@@ -182,7 +182,6 @@
 </div>
 <noscript><div class="empty">需要启用 JavaScript 才能浏览文件列表。</div></noscript>
 
-<script src="manifest.js"></script>
 <script>
 (function () {
   'use strict';
@@ -748,7 +747,23 @@
     else if (e.key === 'Escape' && typing && elQ.value) { elQ.value = ''; state.q = ''; render(); }
   });
 
-  init();
+  /* file:// 下 fetch 被拦，改为动态加载同目录 manifest.js；http(s) 下不额外下载 */
+  function loadLocalManifest(done, fail) {
+    var s = document.createElement('script');
+    s.src = 'manifest.js';
+    s.onload = done;
+    s.onerror = fail;
+    document.head.appendChild(s);
+  }
+
+  function bootstrap() {
+    if (location.protocol !== 'file:') { init(); return; }
+    loadLocalManifest(init, function () {
+      renderError(new Error('本地打开需要同目录的 manifest.js；也可运行 node tools/serve.mjs 通过 http 访问'));
+    });
+  }
+
+  bootstrap();
 })();
 </script>
 </body>
